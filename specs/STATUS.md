@@ -1,6 +1,6 @@
 # Project Status & Spec Sync Log
 
-> **Active Milestone**: `M5 — CLI SIL Runner & Python pytest Replay Harness`
+> **Active Milestone**: `M6 — CI Automation, Black-Box Interface & Portfolio Polish`
 > **Last Updated**: 2026-11-30
 
 ## Milestone Tracker
@@ -12,7 +12,7 @@
 | `M2` | Thread-Safe Bounded Ring Buffer | `[x]` Done | `bazel test --config=asan //tests:ring_buffer_test` |
 | `M3` | 3D Math, ISO 8855 Calibration & Signal Unpacker | `[x]` Done | `bazel test --config=asan //tests:math_3d_test` |
 | `M4` | `IFrameSink`, `FrameRouter` & GMock Pipeline Tests | `[x]` Done | `bazel test --config=asan //...` |
-| `M5` | CLI SIL Runner & Python `pytest` Replay Harness | `[ ]` Pending | `pytest -v replay/` |
+| `M5` | CLI SIL Runner & Python `pytest` Replay Harness | `[x]` Done | `pytest -v replay/` |
 | `M6` | CI Automation & Portfolio Polish | `[ ]` Pending | Full CI + LOC Audit |
 
 ## Production LOC Tracker (`src/`)
