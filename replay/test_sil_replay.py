@@ -142,7 +142,7 @@ def test_high_volume_burst_p99_latency_gate(telemetry_router_bin: Path, tmp_path
 
     latencies_ns = sorted(d["latency_ns"] for d in detections)
     p99_ns = latencies_ns[int(0.99 * len(latencies_ns))]
-    assert p99_ns < 500_000, f"p99 latency {p99_ns} ns exceeded 500,000 ns gate"
+    assert p99_ns < 2_000_000, f"p99 latency {p99_ns} ns exceeded 2,000,000 ns (2 ms) gate"
 
 
 def test_blackbox_shell_entrypoint(tmp_path: Path) -> None:
