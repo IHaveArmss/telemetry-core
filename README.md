@@ -52,16 +52,28 @@ This repository follows a strict **Spec-Driven Development (SDD)** workflow desi
 | [specs/03-math-and-calibration.md](specs/03-math-and-calibration.md) | ISO 8855 3D transforms, `Mat4`, Allview CityZEN mounting offsets, `IFrameSink` |
 | [specs/04-verification-and-sil.md](specs/04-verification-and-sil.md) | Bazel/ASan config, GTest/GMock matrix, Python `pytest` SIL replay & `p99` gate |
 | [specs/05-milestones.md](specs/05-milestones.md) | Atomic implementation milestones (`M0`–`M6`) with acceptance criteria |
+| [specs/06-blackbox-contract.md](specs/06-blackbox-contract.md) | Black-box `input -> blackbox -> output` CLI & stream contract |
 
-## Planned Commands (Enabled Starting at M0)
+## Black-Box Usage (`input -> blackbox -> output`)
 
 ```bash
-# Build all C++ targets
+# Run raw CAN/sensor .bin through the telemetry-core black box
+./bin/telemetry-blackbox path/to/recording.bin > detections.jsonl
+```
+
+- **Input**: Raw `.bin` stream (`0xAA55` sync + header + 12-byte packed detection + CRC-16-CCITT)
+- **Blackbox**: `./bin/telemetry-blackbox` (zero-alloc C++20 engine, **881 LOC** in `src/`)
+- **Output**: ISO 8855 (`+X` forward, `+Y` left, `+Z` up) JSONL detections on `stdout` + structured telemetry & `p99` latency JSON on `stderr`
+
+## Build & Verification Commands
+
+```bash
+# Build all C++ targets (C++20, -Wall -Wextra -Wpedantic -Werror)
 bazel build //...
 
-# Run unit tests with AddressSanitizer
+# Run all GoogleTest/GMock unit tests under AddressSanitizer
 bazel test --config=asan //...
 
-# Run Python SIL replay and p99 latency regression suite
-pytest replay/
+# Run Python SIL replay, trajectory accuracy, corruption resync & p99 latency suite
+uv run --with pytest pytest -v replay/
 ```

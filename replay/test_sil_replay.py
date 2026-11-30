@@ -143,3 +143,26 @@ def test_high_volume_burst_p99_latency_gate(telemetry_router_bin: Path, tmp_path
     latencies_ns = sorted(d["latency_ns"] for d in detections)
     p99_ns = latencies_ns[int(0.99 * len(latencies_ns))]
     assert p99_ns < 500_000, f"p99 latency {p99_ns} ns exceeded 500,000 ns gate"
+
+
+def test_blackbox_shell_entrypoint(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    blackbox = repo_root / "bin" / "telemetry-blackbox"
+    bin_path = tmp_path / "blackbox_input.bin"
+    bin_path.write_bytes(
+        pack_detection_frame(
+            DetectionSpec(42_000, SENSOR_FRONT_RADAR, 7, 10.0, 0.0, 0.0, -2.5, 0.0)
+        )
+    )
+
+    proc = subprocess.run(
+        [str(blackbox), str(bin_path)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    out = json.loads(proc.stdout.strip())
+    summary = json.loads(proc.stderr.strip())
+    assert out["x"] == pytest.approx(12.55, abs=1e-4)
+    assert out["z"] == pytest.approx(0.48, abs=1e-4)
+    assert summary["frames_emitted"] == 1

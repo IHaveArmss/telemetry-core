@@ -1,6 +1,6 @@
 # Project Status & Spec Sync Log
 
-> **Active Milestone**: `M6 — CI Automation, Black-Box Interface & Portfolio Polish`
+> **Active Milestone**: `Complete (M0–M6 Verified + Black-Box Contract)`
 > **Last Updated**: 2026-11-30
 
 ## Milestone Tracker
@@ -13,12 +13,12 @@
 | `M3` | 3D Math, ISO 8855 Calibration & Signal Unpacker | `[x]` Done | `bazel test --config=asan //tests:math_3d_test` |
 | `M4` | `IFrameSink`, `FrameRouter` & GMock Pipeline Tests | `[x]` Done | `bazel test --config=asan //...` |
 | `M5` | CLI SIL Runner & Python `pytest` Replay Harness | `[x]` Done | `pytest -v replay/` |
-| `M6` | CI Automation & Portfolio Polish | `[ ]` Pending | Full CI + LOC Audit |
+| `M6` | CI Automation, Black-Box Wrapper & Portfolio Polish | `[x]` Done | Full ASan + `pytest` + 881 LOC Audit |
 
 ## Production LOC Tracker (`src/`)
 
 - **Target Budget**: ~900 lines
-- **Current Total**: `0` lines (spec phase complete)
+- **Current Total**: `881` lines (within budget)
 
 ## Architectural Decision Log (ADR)
 
