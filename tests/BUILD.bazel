@@ -26,3 +26,14 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "math_3d_test",
+    srcs = ["math_3d_test.cpp"],
+    deps = [
+        "//src:calibration",
+        "//src:math_3d",
+        "//src:signal_unpacker",
+        "@googletest//:gtest_main",
+    ],
+)

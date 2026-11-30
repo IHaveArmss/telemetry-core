@@ -1,6 +1,6 @@
 # Project Status & Spec Sync Log
 
-> **Active Milestone**: `M3 — 3D Math, ISO 8855 Calibration & Signal Unpacker`
+> **Active Milestone**: `M4 — IFrameSink, FrameRouter & GMock Pipeline Tests`
 > **Last Updated**: 2026-11-30
 
 ## Milestone Tracker
@@ -10,7 +10,7 @@
 | `M0` | Bazel Workspace & Toolchain Bootstrap | `[x]` Done | `bazel build //...` + ASan smoke test |
 | `M1` | Zero-Allocation Binary Parser & CRC-16-CCITT | `[x]` Done | `bazel test --config=asan //tests:frame_parser_test` |
 | `M2` | Thread-Safe Bounded Ring Buffer | `[x]` Done | `bazel test --config=asan //tests:ring_buffer_test` |
-| `M3` | 3D Math, ISO 8855 Calibration & Signal Unpacker | `[ ]` Pending | `bazel test --config=asan //tests:math_3d_test` |
+| `M3` | 3D Math, ISO 8855 Calibration & Signal Unpacker | `[x]` Done | `bazel test --config=asan //tests:math_3d_test` |
 | `M4` | `IFrameSink`, `FrameRouter` & GMock Pipeline Tests | `[ ]` Pending | `bazel test --config=asan //...` |
 | `M5` | CLI SIL Runner & Python `pytest` Replay Harness | `[ ]` Pending | `pytest -v replay/` |
 | `M6` | CI Automation & Portfolio Polish | `[ ]` Pending | Full CI + LOC Audit |

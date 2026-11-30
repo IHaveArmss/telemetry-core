@@ -26,3 +26,22 @@ cc_library(
     name = "ring_buffer",
     hdrs = ["ring_buffer.hpp"],
 )
+
+cc_library(
+    name = "math_3d",
+    hdrs = ["math_3d.hpp"],
+    deps = [":frame_types"],
+)
+
+cc_library(
+    name = "calibration",
+    hdrs = ["calibration.hpp"],
+    deps = [":math_3d"],
+)
+
+cc_library(
+    name = "signal_unpacker",
+    srcs = ["signal_unpacker.cpp"],
+    hdrs = ["signal_unpacker.hpp"],
+    deps = [":frame_types"],
+)
