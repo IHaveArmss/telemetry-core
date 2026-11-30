@@ -13,10 +13,12 @@ jobs:
 
       - name: Install Bazelisk
         run: |
-          curl -fsSL -o /usr/local/bin/bazel \
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/bazel" \
             https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64
-          chmod +x /usr/local/bin/bazel
-          bazel --version
+          chmod +x "$HOME/.local/bin/bazel"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/bazel" --version
 
       - name: Build all targets
         run: bazel build //...
@@ -27,5 +29,6 @@ jobs:
       - name: Run Python SIL replay & p99 latency regression suite
         run: |
           bazel build -c opt //src:telemetry_router
-          python3 -m pip install --upgrade pytest
-          pytest -v replay/
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pytest
+          .venv/bin/pytest -v replay/
