@@ -5,11 +5,11 @@
 #include <span>
 #include <thread>
 
+#include "frame_router/ring_buffer.hpp"
 #include "src/calibration.hpp"
 #include "src/frame_parser.hpp"
 #include "src/frame_sink.hpp"
 #include "src/frame_types.hpp"
-#include "src/ring_buffer.hpp"
 
 namespace telemetry {
 
@@ -44,7 +44,7 @@ class FrameRouter {
 
   IFrameSink& sink_;
   CalibrationRegistry calibration_;
-  BoundedRingBuffer<RawFrame, kRingCapacity> queue_;
+  frame_router::BoundedRingBuffer<RawFrame, kRingCapacity> queue_;
   RouterStats stats_{};
   std::atomic<bool> stopped_{false};
   std::jthread worker_;

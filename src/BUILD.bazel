@@ -8,23 +8,13 @@ cc_library(
 )
 
 cc_library(
-    name = "crc16",
-    hdrs = ["crc16.hpp"],
-)
-
-cc_library(
     name = "frame_parser",
     srcs = ["frame_parser.cpp"],
     hdrs = ["frame_parser.hpp"],
     deps = [
-        ":crc16",
         ":frame_types",
+        "@frame_router//:crc",
     ],
-)
-
-cc_library(
-    name = "ring_buffer",
-    hdrs = ["ring_buffer.hpp"],
 )
 
 cc_library(
@@ -69,8 +59,8 @@ cc_library(
         ":frame_sink",
         ":frame_types",
         ":math_3d",
-        ":ring_buffer",
         ":signal_unpacker",
+        "@frame_router//:ring_buffer",
     ],
 )
 

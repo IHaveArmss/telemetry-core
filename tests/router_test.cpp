@@ -8,7 +8,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
-#include "src/crc16.hpp"
+#include "frame_router/crc.hpp"
 
 namespace telemetry {
 namespace {
@@ -58,7 +58,7 @@ std::vector<std::byte> MakeDetectionWireFrame(uint64_t ts_us,
   buf.push_back(static_cast<std::byte>(static_cast<uint8_t>(vy_dm_s)));
   buf.push_back(static_cast<std::byte>(((conf_4bit & 0x0Fu) << 4) | (obj_class & 0x0Fu)));
 
-  const uint16_t crc = ComputeCrc16(buf);
+  const uint16_t crc = frame_router::ComputeCrc16(buf);
   push_u16(crc);
   return buf;
 }
