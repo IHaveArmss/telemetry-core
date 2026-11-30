@@ -1,0 +1,50 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "smoke_test",
+    srcs = ["smoke_test.cpp"],
+    deps = [
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "frame_parser_test",
+    srcs = ["frame_parser_test.cpp"],
+    deps = [
+        "//src:crc16",
+        "//src:frame_parser",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "ring_buffer_test",
+    srcs = ["ring_buffer_test.cpp"],
+    deps = [
+        "//src:ring_buffer",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "math_3d_test",
+    srcs = ["math_3d_test.cpp"],
+    deps = [
+        "//src:calibration",
+        "//src:calibration_loader",
+        "//src:math_3d",
+        "//src:signal_unpacker",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "router_test",
+    srcs = ["router_test.cpp"],
+    deps = [
+        "//src:crc16",
+        "//src:router",
+        "@googletest//:gtest_main",
+    ],
+)
