@@ -1,0 +1,20 @@
+# C++20 strict compilation (warnings scoped to our own source & test files)
+build --cxxopt=-std=c++20
+build --per_file_copt=^(src|tests)/@-Wall,-Wextra,-Wpedantic,-Werror
+
+# AddressSanitizer configuration
+build:asan --copt=-fsanitize=address
+build:asan --copt=-fno-omit-frame-pointer
+build:asan --linkopt=-fsanitize=address
+build:asan --copt=-O1
+build:asan --copt=-g
+build:asan --copt=-Wno-macro-redefined
+build:asan --strip=never
+test:asan --test_env=ASAN_OPTIONS=halt_on_error=1
+
+# Linux-specific ASan leak detection (Apple Clang does not support LSan)
+test:asan-linux --config=asan
+test:asan-linux --test_env=ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
+
+# Helpful test output
+test --test_output=errors
