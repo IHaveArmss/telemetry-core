@@ -26,5 +26,6 @@ jobs:
 
       - name: Run Python SIL replay & p99 latency regression suite
         run: |
+          bazel build -c opt //src:telemetry_router
           python3 -m pip install --upgrade pytest
           pytest -v replay/
