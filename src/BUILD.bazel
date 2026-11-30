@@ -3,6 +3,21 @@ load("@rules_cc//cc:defs.bzl", "cc_library")
 package(default_visibility = ["//visibility:public"])
 
 cc_library(
-    name = "telemetry_placeholder",
-    hdrs = [],
+    name = "frame_types",
+    hdrs = ["frame_types.hpp"],
+)
+
+cc_library(
+    name = "crc16",
+    hdrs = ["crc16.hpp"],
+)
+
+cc_library(
+    name = "frame_parser",
+    srcs = ["frame_parser.cpp"],
+    hdrs = ["frame_parser.hpp"],
+    deps = [
+        ":crc16",
+        ":frame_types",
+    ],
 )

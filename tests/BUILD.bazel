@@ -7,3 +7,13 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "frame_parser_test",
+    srcs = ["frame_parser_test.cpp"],
+    deps = [
+        "//src:crc16",
+        "//src:frame_parser",
+        "@googletest//:gtest_main",
+    ],
+)
