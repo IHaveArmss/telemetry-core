@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+#include "src/calibration_loader.hpp"
 #include "src/frame_sink.hpp"
 #include "src/router.hpp"
 
@@ -25,7 +26,8 @@ double ComputeP99Us(std::vector<uint64_t> latencies_ns) {
 }
 
 void PrintUsage() {
-  std::cerr << "Usage: telemetry_router --input <file.bin> [--output <file.jsonl | ->]\n";
+  std::cerr << "Usage: telemetry_router --input <file.bin> [--output <file.jsonl | ->]"
+               " [--calibration <file.csv>]\n";
 }
 
 }  // namespace
@@ -33,6 +35,7 @@ void PrintUsage() {
 int main(int argc, char** argv) {
   std::string input_path;
   std::string output_path = "-";
+  std::string calibration_path;
 
   for (int i = 1; i < argc; ++i) {
     const std::string_view arg(argv[i]);
@@ -40,6 +43,8 @@ int main(int argc, char** argv) {
       input_path = argv[++i];
     } else if (arg == "--output" && i + 1 < argc) {
       output_path = argv[++i];
+    } else if (arg == "--calibration" && i + 1 < argc) {
+      calibration_path = argv[++i];
     } else {
       PrintUsage();
       return 2;
@@ -49,6 +54,17 @@ int main(int argc, char** argv) {
   if (input_path.empty()) {
     PrintUsage();
     return 2;
+  }
+
+  telemetry::CalibrationRegistry calibration =
+      telemetry::CalibrationRegistry::AllviewCityZenDefaults();
+  if (!calibration_path.empty()) {
+    const auto loaded = telemetry::LoadCalibrationFromFile(calibration_path);
+    if (!loaded.has_value()) {
+      std::cerr << "Error: invalid or unreadable calibration file: " << calibration_path << "\n";
+      return 1;
+    }
+    calibration = *loaded;
   }
 
   std::ifstream in(input_path, std::ios::binary | std::ios::ate);
@@ -77,7 +93,7 @@ int main(int argc, char** argv) {
   }
 
   telemetry::JsonlFrameSink sink(*out_stream, /*record_latencies=*/true);
-  telemetry::FrameRouter router(sink);
+  telemetry::FrameRouter router(sink, calibration);
   router.IngestStreamBlocking(raw_bytes);
   router.StopAndDrain();
   out_stream->flush();

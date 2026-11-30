@@ -78,6 +78,7 @@ cc_binary(
     name = "telemetry_router",
     srcs = ["main.cpp"],
     deps = [
+        ":calibration_loader",
         ":frame_sink",
         ":router",
     ],

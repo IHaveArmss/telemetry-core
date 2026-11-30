@@ -1,20 +1,46 @@
 #!/usr/bin/env bash
-# Black-box entrypoint: input (.bin) -> [telemetry-core] -> output (ISO 8855 JSONL + stderr summary)
+# Black-box entrypoint:
+#   input (.bin) [+ optional vehicle calibration .csv] -> [telemetry-core] -> output (ISO 8855 JSONL + stderr summary)
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BINARY="${REPO_ROOT}/bazel-bin/src/telemetry_router"
 
-if [[ $# -lt 1 || $# -gt 2 ]]; then
-  echo "Usage: $(basename "$0") <input.bin> [output.jsonl | -]" >&2
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $(basename "$0") <input.bin> [output.jsonl | -] [--calibration <vehicle.csv>]" >&2
   exit 2
 fi
 
 INPUT_FILE="$1"
-OUTPUT_FILE="${2:--}"
+shift
+
+OUTPUT_FILE="-"
+CALIBRATION_ARGS=()
+
+if [[ $# -gt 0 && "$1" != --* ]]; then
+  OUTPUT_FILE="$1"
+  shift
+fi
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --calibration)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --calibration requires a file path" >&2
+        exit 2
+      fi
+      CALIBRATION_ARGS=(--calibration "$2")
+      shift 2
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
+done
 
 if [[ ! -x "${BINARY}" ]]; then
   (cd "${REPO_ROOT}" && bazel build //src:telemetry_router >&2)
 fi
 
-exec "${BINARY}" --input "${INPUT_FILE}" --output "${OUTPUT_FILE}"
+exec "${BINARY}" --input "${INPUT_FILE}" --output "${OUTPUT_FILE}" "${CALIBRATION_ARGS[@]}"
