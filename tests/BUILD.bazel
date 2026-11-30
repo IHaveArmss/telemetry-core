@@ -1,14 +1,21 @@
-# Load the C++ test rule from `rules_cc` (declared in MODULE.bazel).
 load("@rules_cc//cc:defs.bzl", "cc_test")
 
-# Minimal M0 smoke test target (`//tests:smoke_test`).
-# - `srcs`: C++ source files compiled into this test binary.
-# - `deps`: `@googletest//:gtest_main` links GoogleTest AND provides `main()`,
-#   so smoke_test.cpp does not need to write its own `int main()`.
 cc_test(
     name = "smoke_test",
     srcs = ["smoke_test.cpp"],
     deps = [
+        "@googletest//:gtest_main",
+    ],
+)
+
+# M1 unit test suite: links our `//src:crc16` and `//src:frame_parser`
+# libraries plus GoogleTest (`@googletest//:gtest_main`).
+cc_test(
+    name = "frame_parser_test",
+    srcs = ["frame_parser_test.cpp"],
+    deps = [
+        "//src:crc16",
+        "//src:frame_parser",
         "@googletest//:gtest_main",
     ],
 )

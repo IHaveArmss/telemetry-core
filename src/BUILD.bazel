@@ -1,9 +1,27 @@
-# This file marks `src/` as the `//src` Bazel package.
-#
-# By default, Bazel targets are private to their own package (so `//tests`
-# cannot depend on `//src` unless allowed). Setting `default_visibility` to
-# public lets `//tests` (and future packages) depend on `//src:*` libraries.
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
 package(default_visibility = ["//visibility:public"])
 
-# Production `cc_library` and `cc_binary` targets will be added here
-# milestone by milestone (M1: crc16 & frame_parser, M2: ring_buffer, etc.).
+# Header-only library: only `hdrs` (no `.cpp` file).
+cc_library(
+    name = "frame_types",
+    hdrs = ["frame_types.hpp"],
+)
+
+# Header-only library for constexpr CRC-16-CCITT.
+cc_library(
+    name = "crc16",
+    hdrs = ["crc16.hpp"],
+)
+
+# Compiled library (`srcs` + `hdrs`) depending on `:crc16` and `:frame_types`
+# (the `:` prefix means another target in this same `//src` package).
+cc_library(
+    name = "frame_parser",
+    srcs = ["frame_parser.cpp"],
+    hdrs = ["frame_parser.hpp"],
+    deps = [
+        ":crc16",
+        ":frame_types",
+    ],
+)
