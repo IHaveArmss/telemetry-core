@@ -32,6 +32,7 @@ cc_test(
     srcs = ["math_3d_test.cpp"],
     deps = [
         "//src:calibration",
+        "//src:calibration_loader",
         "//src:math_3d",
         "//src:signal_unpacker",
         "@googletest//:gtest_main",

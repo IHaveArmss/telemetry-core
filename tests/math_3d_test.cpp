@@ -3,10 +3,12 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <sstream>
 
 #include <gtest/gtest.h>
 
 #include "src/calibration.hpp"
+#include "src/calibration_loader.hpp"
 #include "src/signal_unpacker.hpp"
 
 namespace telemetry {
@@ -110,6 +112,39 @@ TEST_F(Math3DTest, UnpacksSignedFixedPointAndBitfieldPayload) {
   EXPECT_EQ(det->object_class, 3u);
 
   EXPECT_FALSE(UnpackDetectionPayload(std::span<const std::byte>(payload.data(), 5)).has_value());
+}
+
+TEST_F(Math3DTest, LoadsMultiVehicleCalibrationFromCsvStream) {
+  std::istringstream csv(
+      "# Custom vehicle calibration\n"
+      "\n"
+      "0x0100, 3.70, 0.00, 0.52, 0.0, 0.0, 0.0\n"
+      "258, 3.45, 0.85, 0.55, 0.0, 0.0, 90.0\n");
+
+  const auto reg = LoadCalibrationFromStream(csv);
+  ASSERT_TRUE(reg.has_value());
+
+  const auto front = reg->Lookup(0x0100u);
+  ASSERT_TRUE(front.has_value());
+  const Vec3 p_front = TransformPoint(*front, {10.0f, 0.0f, 0.0f});
+  EXPECT_NEAR(p_front.x, 13.70f, kTol);
+  EXPECT_NEAR(p_front.z, 0.52f, kTol);
+
+  const auto corner = reg->Lookup(258u);
+  ASSERT_TRUE(corner.has_value());
+  const Vec3 p_corner = TransformPoint(*corner, {1.0f, 0.0f, 0.0f});
+  EXPECT_NEAR(p_corner.x, 3.45f, kTol);
+  EXPECT_NEAR(p_corner.y, 1.85f, kTol);
+}
+
+TEST_F(Math3DTest, RejectsMalformedOrEmptyCalibrationCsv) {
+  std::istringstream bad_cols("0x0100, 1.0, 2.0\n");
+  EXPECT_FALSE(LoadCalibrationFromStream(bad_cols).has_value());
+
+  std::istringstream empty_csv("# only comments\n\n");
+  EXPECT_FALSE(LoadCalibrationFromStream(empty_csv).has_value());
+
+  EXPECT_FALSE(LoadCalibrationFromFile("/nonexistent/calibration.csv").has_value());
 }
 
 }  // namespace
