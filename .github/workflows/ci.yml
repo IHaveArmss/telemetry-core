@@ -1,0 +1,30 @@
+name: telemetry-core CI
+
+on:
+  push:
+    branches: [main, AI]
+  pull_request:
+
+jobs:
+  build-test-sil:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Bazelisk
+        run: |
+          curl -fsSL -o /usr/local/bin/bazel \
+            https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64
+          chmod +x /usr/local/bin/bazel
+          bazel --version
+
+      - name: Build all targets
+        run: bazel build //...
+
+      - name: Run C++ unit tests under AddressSanitizer + LeakSanitizer
+        run: bazel test --config=asan-linux //...
+
+      - name: Run Python SIL replay & p99 latency regression suite
+        run: |
+          python3 -m pip install --upgrade pytest
+          pytest -v replay/
