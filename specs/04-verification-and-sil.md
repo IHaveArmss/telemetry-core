@@ -68,7 +68,7 @@ Behavior:
   - Invokes the Bazel-built `telemetry_router` binary via `subprocess.run(..., check=True)`.
   - **Trajectory Accuracy Assertion**: Compares every emitted `(x, y, z, vx, vy)` against Python reference 4×4 matrix ground truth within tolerance `abs_tol <= 0.015` m (accounting for `int16_t` 1 cm quantization on the wire, or `< 1e-4` m against quantized sensor-local ground truth).
   - **Corruption Rejection Assertion**: Verifies corrupted frames are rejected and valid frames after garbage bytes resynchronize cleanly.
-  - **Latency Regression Gate**: Computes `p99` of `latency_ns` across the 5,000-frame burst and asserts `p99 < 500_000` ns (500 µs; generous for shared CI runners while catching catastrophic stalls/allocations).
+  - **Latency Regression Gate**: Computes `p99` of `latency_ns` across the 5,000-frame burst and asserts `p99 < 2_000_000` ns (2.0 ms; 5× tighter than a 100 Hz / 10 ms radar cycle while absorbing 256-slot queue residency and shared CI runner jitter).
 
 ## 5. CI Pipeline (`.github/workflows/ci.yml`)
 

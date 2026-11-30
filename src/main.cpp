@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
@@ -82,8 +83,10 @@ int main(int argc, char** argv) {
   }
 
   std::ofstream out_file;
+  std::array<char, 65536> io_buf{};
   std::ostream* out_stream = &std::cout;
   if (output_path != "-") {
+    out_file.rdbuf()->pubsetbuf(io_buf.data(), static_cast<std::streamsize>(io_buf.size()));
     out_file.open(output_path, std::ios::out | std::ios::trunc);
     if (!out_file) {
       std::cerr << "Error: cannot open output file: " << output_path << "\n";
