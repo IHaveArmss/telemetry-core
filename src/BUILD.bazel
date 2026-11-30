@@ -45,3 +45,24 @@ cc_library(
     hdrs = ["signal_unpacker.hpp"],
     deps = [":frame_types"],
 )
+
+cc_library(
+    name = "frame_sink",
+    hdrs = ["frame_sink.hpp"],
+    deps = [":frame_types"],
+)
+
+cc_library(
+    name = "router",
+    srcs = ["router.cpp"],
+    hdrs = ["router.hpp"],
+    deps = [
+        ":calibration",
+        ":frame_parser",
+        ":frame_sink",
+        ":frame_types",
+        ":math_3d",
+        ":ring_buffer",
+        ":signal_unpacker",
+    ],
+)

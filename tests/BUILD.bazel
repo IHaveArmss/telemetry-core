@@ -37,3 +37,13 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "router_test",
+    srcs = ["router_test.cpp"],
+    deps = [
+        "//src:crc16",
+        "//src:router",
+        "@googletest//:gtest_main",
+    ],
+)
