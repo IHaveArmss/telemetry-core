@@ -1,0 +1,85 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "frame_types",
+    hdrs = ["frame_types.hpp"],
+)
+
+cc_library(
+    name = "crc16",
+    hdrs = ["crc16.hpp"],
+)
+
+cc_library(
+    name = "frame_parser",
+    srcs = ["frame_parser.cpp"],
+    hdrs = ["frame_parser.hpp"],
+    deps = [
+        ":crc16",
+        ":frame_types",
+    ],
+)
+
+cc_library(
+    name = "ring_buffer",
+    hdrs = ["ring_buffer.hpp"],
+)
+
+cc_library(
+    name = "math_3d",
+    hdrs = ["math_3d.hpp"],
+    deps = [":frame_types"],
+)
+
+cc_library(
+    name = "calibration",
+    hdrs = ["calibration.hpp"],
+    deps = [":math_3d"],
+)
+
+cc_library(
+    name = "calibration_loader",
+    srcs = ["calibration_loader.cpp"],
+    hdrs = ["calibration_loader.hpp"],
+    deps = [":calibration"],
+)
+
+cc_library(
+    name = "signal_unpacker",
+    srcs = ["signal_unpacker.cpp"],
+    hdrs = ["signal_unpacker.hpp"],
+    deps = [":frame_types"],
+)
+
+cc_library(
+    name = "frame_sink",
+    hdrs = ["frame_sink.hpp"],
+    deps = [":frame_types"],
+)
+
+cc_library(
+    name = "router",
+    srcs = ["router.cpp"],
+    hdrs = ["router.hpp"],
+    deps = [
+        ":calibration",
+        ":frame_parser",
+        ":frame_sink",
+        ":frame_types",
+        ":math_3d",
+        ":ring_buffer",
+        ":signal_unpacker",
+    ],
+)
+
+cc_binary(
+    name = "telemetry_router",
+    srcs = ["main.cpp"],
+    deps = [
+        ":calibration_loader",
+        ":frame_sink",
+        ":router",
+    ],
+)

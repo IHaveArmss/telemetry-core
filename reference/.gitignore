@@ -1,0 +1,28 @@
+# Bazel outputs
+/bazel-*
+
+# C++ build artifacts
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+compile_commands.json
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Synthetic test captures
+*.bin
+!tests/fixtures/*.bin
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp

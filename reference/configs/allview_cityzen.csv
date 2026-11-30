@@ -1,0 +1,8 @@
+# UTAC 2027 Allview CityZEN / BAW Pony (compact electric micro-car)
+# ISO 8855 vehicle frame: +X forward, +Y left, +Z up
+# Columns: sensor_id, tx_m, ty_m, tz_m, roll_deg, pitch_deg, yaw_deg
+0x0100, 2.55,  0.00, 0.48, 0.0, 0.0,   0.0
+0x0101, 1.45,  0.00, 1.32, 0.0, 3.0,   0.0
+0x0102, 2.35,  0.68, 0.50, 0.0, 0.0,  45.0
+0x0103, 2.35, -0.68, 0.50, 0.0, 0.0, -45.0
+0x0104, 1.10,  0.00, 1.62, 0.0, 0.0,   0.0

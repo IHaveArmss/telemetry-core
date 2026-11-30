@@ -1,0 +1,8 @@
+# Generic C-Segment Sedan (~4.6m length, ~1.8m width, ~2.7m wheelbase)
+# ISO 8855 vehicle frame: +X forward, +Y left, +Z up
+# Columns: sensor_id, tx_m, ty_m, tz_m, roll_deg, pitch_deg, yaw_deg
+0x0100, 3.70,  0.00, 0.52, 0.0, 0.0,   0.0
+0x0101, 2.05,  0.00, 1.38, 0.0, 2.5,   0.0
+0x0102, 3.45,  0.85, 0.55, 0.0, 0.0,  45.0
+0x0103, 3.45, -0.85, 0.55, 0.0, 0.0, -45.0
+0x0104, 1.65,  0.00, 1.55, 0.0, 0.0,   0.0
