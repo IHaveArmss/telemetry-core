@@ -12,8 +12,8 @@ cc_test(
     name = "frame_parser_test",
     srcs = ["frame_parser_test.cpp"],
     deps = [
-        "//src:crc16",
         "//src:frame_parser",
+        "@frame_router//:crc",
         "@googletest//:gtest_main",
     ],
 )
@@ -22,7 +22,7 @@ cc_test(
     name = "ring_buffer_test",
     srcs = ["ring_buffer_test.cpp"],
     deps = [
-        "//src:ring_buffer",
+        "@frame_router//:ring_buffer",
         "@googletest//:gtest_main",
     ],
 )
@@ -43,8 +43,8 @@ cc_test(
     name = "router_test",
     srcs = ["router_test.cpp"],
     deps = [
-        "//src:crc16",
         "//src:router",
+        "@frame_router//:crc",
         "@googletest//:gtest_main",
     ],
 )

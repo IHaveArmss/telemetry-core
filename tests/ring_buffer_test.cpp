@@ -1,4 +1,4 @@
-#include "src/ring_buffer.hpp"
+#include "frame_router/ring_buffer.hpp"
 
 #include <atomic>
 #include <cstdint>
@@ -9,6 +9,8 @@
 
 namespace telemetry {
 namespace {
+
+using frame_router::BoundedRingBuffer;
 
 class RingBufferTest : public ::testing::Test {};
 

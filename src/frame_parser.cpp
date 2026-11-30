@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 
-#include "src/crc16.hpp"
+#include "frame_router/crc.hpp"
 
 namespace telemetry {
 
@@ -53,7 +53,7 @@ ParseResult ParseFrame(std::span<const std::byte> buffer) noexcept {
 
   const std::size_t crc_offset = kHeaderBytes + static_cast<std::size_t>(payload_len);
   const uint16_t wire_crc = ReadU16LE(buffer, crc_offset);
-  const uint16_t computed_crc = ComputeCrc16(buffer.subspan(0, crc_offset));
+  const uint16_t computed_crc = frame_router::ComputeCrc16(buffer.subspan(0, crc_offset));
   if (computed_crc != wire_crc) {
     result.error = ParseError::kCrcMismatch;
     return result;

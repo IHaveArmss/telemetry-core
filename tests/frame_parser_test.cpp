@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "src/crc16.hpp"
+#include "frame_router/crc.hpp"
 
 namespace telemetry {
 namespace {
@@ -36,7 +36,7 @@ std::vector<std::byte> BuildWireFrame(uint64_t timestamp_us,
   push_u16(static_cast<uint16_t>(payload.size()));
   out.insert(out.end(), payload.begin(), payload.end());
 
-  const uint16_t crc = ComputeCrc16(out);
+  const uint16_t crc = frame_router::ComputeCrc16(out);
   push_u16(crc);
   return out;
 }
@@ -58,7 +58,7 @@ TEST_F(FrameParserTest, Crc16MatchesCanonicalCheckVector) {
   constexpr std::string_view kInput = "123456789";
   std::array<std::byte, 9> bytes{};
   std::memcpy(bytes.data(), kInput.data(), bytes.size());
-  EXPECT_EQ(ComputeCrc16(bytes), 0x29B1u);
+  EXPECT_EQ(frame_router::ComputeCrc16(bytes), 0x29B1u);
 }
 
 TEST_F(FrameParserTest, ParsesValidFrameDeterministically) {
