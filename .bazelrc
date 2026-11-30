@@ -1,0 +1,36 @@
+# .bazelrc holds default flags for `bazel build` and `bazel test`,
+# plus named `--config=<name>` profiles (like `--config=asan`).
+
+# Automatically apply OS-specific blocks (`build:macos`, `build:linux`)
+# based on the host operating system.
+build --enable_platform_specific_config
+
+# Enforce C++20 for all C++ compilation units.
+build --cxxopt=-std=c++20
+
+# Strict compiler warnings scoped ONLY to our own code (`src/` and `tests/`).
+# Using `--per_file_copt` instead of global `--cxxopt` avoids failing the build
+# if external deps like googletest trigger a warning on a newer compiler.
+build --per_file_copt=^(src|tests)/@-Wall,-Wextra,-Wpedantic,-Werror
+
+# macOS Apple Clang + apple_support ASan defines `_FORTIFY_SOURCE` twice;
+# suppress that macro redefinition warning on macOS.
+build:macos --copt=-Wno-macro-redefined
+
+# AddressSanitizer (`--config=asan`): catches out-of-bounds reads/writes,
+# use-after-free, and stack corruption at runtime with clean stack traces.
+build:asan --copt=-fsanitize=address
+build:asan --copt=-fno-omit-frame-pointer
+build:asan --linkopt=-fsanitize=address
+build:asan --copt=-O1
+build:asan --copt=-g
+build:asan --strip=never
+test:asan --test_env=ASAN_OPTIONS=halt_on_error=1
+
+# Linux CI profile (`--config=asan-linux`): adds LeakSanitizer (`detect_leaks=1`),
+# which is supported on Linux GCC/Clang but unsupported by Apple Clang on macOS.
+test:asan-linux --config=asan
+test:asan-linux --test_env=ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
+
+# Print test stdout/stderr automatically whenever a test fails.
+test --test_output=errors

@@ -1,0 +1,9 @@
+# This file marks `src/` as the `//src` Bazel package.
+#
+# By default, Bazel targets are private to their own package (so `//tests`
+# cannot depend on `//src` unless allowed). Setting `default_visibility` to
+# public lets `//tests` (and future packages) depend on `//src:*` libraries.
+package(default_visibility = ["//visibility:public"])
+
+# Production `cc_library` and `cc_binary` targets will be added here
+# milestone by milestone (M1: crc16 & frame_parser, M2: ring_buffer, etc.).
