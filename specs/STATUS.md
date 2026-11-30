@@ -28,3 +28,4 @@
 | 2026-11-30 | `ADR-002` | Fixed-point `int16_t` cm / `uint8_t` bitfield payload encoding | Mirrors real CAN/DBC signal packing and guarantees endian/ABI portability |
 | 2026-11-30 | `ADR-003` | Dual push API (`TryPush` non-blocking + `PushBlocking` SIL replay) | Supports both real-time drop-newest semantics and lossless offline SIL replay |
 | 2026-11-30 | `ADR-004` | Pin Bazel `8.4.2`, `rules_cc@0.2.17`, `apple_support@1.24.5`, `googletest@1.17.0` | Resolves macOS Xcode SDK inclusion checks while staying clean on Linux CI |
+| 2026-11-30 | `ADR-005` | Runtime CSV calibration loader (`--calibration <vehicle.csv>`) | Enables multi-vehicle portability without adding third-party C++ dependencies or hot-path allocations |

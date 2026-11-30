@@ -1,6 +1,6 @@
 # Change Spec: Runtime Multi-Vehicle Calibration Loader
 
-- **Status**: Approved
+- **Status**: Implemented
 - **Author**: AI Agent (per user request for multi-vehicle support)
 - **Affected Specs**: `specs/03-math-and-calibration.md`, `specs/06-blackbox-contract.md`
 
@@ -24,7 +24,7 @@
 
 ## 3. Acceptance Criteria & Verification Plan
 - [x] `configs/allview_cityzen.csv` and `configs/generic_sedan.csv` presets added
-- [ ] Unit tests (`TEST_F`) verify CSV parsing (hex/dec IDs, comments, error handling)
-- [ ] `bazel test --config=asan //...` passes with zero warnings/errors
-- [ ] `pytest -v replay/` verifies custom vehicle calibration end-to-end through `./bin/telemetry-blackbox`
-- [ ] `specs/STATUS.md` updated with `ADR-005`
+- [x] Unit tests (`TEST_F`) verify CSV parsing (hex/dec IDs, comments, error handling)
+- [x] `bazel test --config=asan //...` passes with zero warnings/errors
+- [x] `pytest -v replay/` verifies custom vehicle calibration end-to-end through `./bin/telemetry-blackbox`
+- [x] `specs/STATUS.md` updated with `ADR-005`

@@ -57,12 +57,15 @@ This repository follows a strict **Spec-Driven Development (SDD)** workflow desi
 ## Black-Box Usage (`input -> blackbox -> output`)
 
 ```bash
-# Run raw CAN/sensor .bin through the telemetry-core black box
+# Default vehicle (Allview CityZEN / BAW Pony)
 ./bin/telemetry-blackbox path/to/recording.bin > detections.jsonl
+
+# Any vehicle via runtime calibration CSV (no recompile needed)
+./bin/telemetry-blackbox path/to/recording.bin --calibration configs/generic_sedan.csv > detections.jsonl
 ```
 
-- **Input**: Raw `.bin` stream (`0xAA55` sync + header + 12-byte packed detection + CRC-16-CCITT)
-- **Blackbox**: `./bin/telemetry-blackbox` (zero-alloc C++20 engine, **881 LOC** in `src/`)
+- **Input**: Raw `.bin` stream (`0xAA55` sync + header + 12-byte packed detection + CRC-16-CCITT) + optional `--calibration <vehicle.csv>` ([configs/allview_cityzen.csv](configs/allview_cityzen.csv), [configs/generic_sedan.csv](configs/generic_sedan.csv))
+- **Blackbox**: `./bin/telemetry-blackbox` (zero-alloc C++20 hot path, ~995 LOC in `src/`)
 - **Output**: ISO 8855 (`+X` forward, `+Y` left, `+Z` up) JSONL detections on `stdout` + structured telemetry & `p99` latency JSON on `stderr`
 
 ## Build & Verification Commands

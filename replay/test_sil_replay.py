@@ -166,3 +166,28 @@ def test_blackbox_shell_entrypoint(tmp_path: Path) -> None:
     assert out["x"] == pytest.approx(12.55, abs=1e-4)
     assert out["z"] == pytest.approx(0.48, abs=1e-4)
     assert summary["frames_emitted"] == 1
+
+
+def test_blackbox_custom_vehicle_calibration(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    blackbox = repo_root / "bin" / "telemetry-blackbox"
+    sedan_cfg = repo_root / "configs" / "generic_sedan.csv"
+
+    bin_path = tmp_path / "sedan_input.bin"
+    bin_path.write_bytes(
+        pack_detection_frame(
+            DetectionSpec(50_000, SENSOR_FRONT_RADAR, 9, 10.0, 0.0, 0.0, -3.0, 0.0)
+        )
+    )
+
+    proc = subprocess.run(
+        [str(blackbox), str(bin_path), "--calibration", str(sedan_cfg)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    out = json.loads(proc.stdout.strip())
+    # Generic sedan front radar is mounted at (+3.70, 0.00, +0.52)
+    assert out["x"] == pytest.approx(13.70, abs=1e-4)
+    assert out["y"] == pytest.approx(0.00, abs=1e-4)
+    assert out["z"] == pytest.approx(0.52, abs=1e-4)
