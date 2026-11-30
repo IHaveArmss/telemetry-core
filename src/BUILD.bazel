@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -64,5 +64,14 @@ cc_library(
         ":math_3d",
         ":ring_buffer",
         ":signal_unpacker",
+    ],
+)
+
+cc_binary(
+    name = "telemetry_router",
+    srcs = ["main.cpp"],
+    deps = [
+        ":frame_sink",
+        ":router",
     ],
 )
