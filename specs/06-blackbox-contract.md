@@ -19,11 +19,12 @@ Consumers and AI agents treating `telemetry-core` as a black box MUST NOT depend
 ## 2. Invocation
 
 ```bash
-# Emit ISO 8855 detections to stdout, summary JSON to stderr
+# Default vehicle (Allview CityZEN / BAW Pony) -> stdout
 ./bin/telemetry-blackbox path/to/recording.bin
 
-# Emit ISO 8855 detections to a file, summary JSON to stderr
-./bin/telemetry-blackbox path/to/recording.bin path/to/detections.jsonl
+# Any vehicle via runtime calibration CSV -> stdout or file
+./bin/telemetry-blackbox path/to/recording.bin - --calibration configs/generic_sedan.csv
+./bin/telemetry-blackbox path/to/recording.bin path/to/detections.jsonl --calibration configs/allview_cityzen.csv
 ```
 
 ## 3. Contract Guarantees
