@@ -40,7 +40,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ! -x "${BINARY}" ]]; then
-  (cd "${REPO_ROOT}" && bazel build //src:telemetry_router >&2)
+  (cd "${REPO_ROOT}" && bazel build -c opt //src:telemetry_router >&2)
 fi
 
-exec "${BINARY}" --input "${INPUT_FILE}" --output "${OUTPUT_FILE}" "${CALIBRATION_ARGS[@]}"
+exec "${BINARY}" --input "${INPUT_FILE}" --output "${OUTPUT_FILE}" ${CALIBRATION_ARGS[@]+"${CALIBRATION_ARGS[@]}"}
