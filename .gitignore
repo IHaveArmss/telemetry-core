@@ -21,8 +21,13 @@ venv/
 *.bin
 !tests/fixtures/*.bin
 
+# Sensitive / local reference documents (never commit)
+*.pdf
+docs/private/
+
 # OS & Editors
 .DS_Store
 .vscode/
 .idea/
+.clangd
 *.swp
