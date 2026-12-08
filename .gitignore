@@ -17,9 +17,10 @@ __pycache__/
 .venv/
 venv/
 
-# Synthetic test captures
+# Synthetic test captures & generated viewer
 *.bin
 !tests/fixtures/*.bin
+bev_viewer.html
 
 # Sensitive / local reference documents (never commit)
 *.pdf

@@ -54,6 +54,16 @@ This repository follows a strict **Spec-Driven Development (SDD)** workflow desi
 | [specs/05-milestones.md](specs/05-milestones.md) | Atomic implementation milestones (`M0`–`M6`) with acceptance criteria |
 | [specs/06-blackbox-contract.md](specs/06-blackbox-contract.md) | Black-box `input -> blackbox -> output` CLI & stream contract |
 
+## 1-Command Interactive BEV Visualizer
+
+```bash
+# Generates a multi-sensor BAW Pony drive, runs the C++20 black box, and opens the Bird's-Eye-View UI
+./bin/demo-bev
+
+# Or replay your own .bin recording with any vehicle calibration CSV
+./bin/demo-bev recording.bin --calibration configs/allview_cityzen.csv
+```
+
 ## Black-Box Usage (`input -> blackbox -> output`)
 
 ```bash
