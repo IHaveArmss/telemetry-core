@@ -1,5 +1,8 @@
-# UTAC 2027 Allview CityZEN / BAW Pony (compact electric micro-car)
-# ISO 8855 vehicle frame: +X forward, +Y left, +Z up
+# UTAC 2027 Allview CityZEN / BAW Pony — EU Type-Approval BAW7000UL47BEV (e13*168/2013*01547*05)
+# Envelope (BAW7000UL47BEV-04): L=3060mm, W=1480mm, H=1585mm, Wheelbase=2050mm, Track=1290mm
+# Overhangs: Front=500mm (bumper x=+2.550m), Rear=510mm (x=-0.510m) | CoG: Lcg=915mm, Hcg=569mm
+# Odometry: 155/65R13 (circ=1671mm), 41 pulses/rev | Windscreen: 52 deg | CAN: ISO 15765-4 (VCU3200-12A12)
+# ISO 8855 vehicle frame (origin = rear axle center on ground): +X forward, +Y left, +Z up
 # Columns: sensor_id, tx_m, ty_m, tz_m, roll_deg, pitch_deg, yaw_deg
 0x0100, 2.55,  0.00, 0.48, 0.0, 0.0,   0.0
 0x0101, 1.45,  0.00, 1.32, 0.0, 3.0,   0.0

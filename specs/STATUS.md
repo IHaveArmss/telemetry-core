@@ -30,3 +30,4 @@
 | 2026-11-30 | `ADR-004` | Pin Bazel `8.4.2`, `rules_cc@0.2.17`, `apple_support@1.24.5`, `googletest@1.17.0` | Resolves macOS Xcode SDK inclusion checks while staying clean on Linux CI |
 | 2026-11-30 | `ADR-005` | Runtime CSV calibration loader (`--calibration <vehicle.csv>`) | Enables multi-vehicle portability without adding third-party C++ dependencies or hot-path allocations |
 | 2026-11-30 | `ADR-006` | Consume `@frame_router//:crc` and `@frame_router//:ring_buffer` via Bazel Bzlmod `git_override` | Eliminates duplicated concurrency/checksum code by reusing `IHaveArmss/frame-router` as a pinned Bazel dependency |
+| 2026-12-08 | `ADR-007` | Align Allview CityZEN / BAW Pony geometry & CAN metadata to EU homologation `e13*168/2013*01547*05` (`BAW7000UL47BEV`) | Replaces estimated envelope with exact `3060x1480x1585 mm`, `2050 mm` wheelbase, `500 mm` front overhang, `Lcg/Hcg`, and `41 p/rev` odometry specs |
