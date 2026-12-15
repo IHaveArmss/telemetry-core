@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# One-command SIL demo & BEV visualizer:
+#   ./bin/demo-bev                                  (runs synthetic BAW Pony drive -> C++ blackbox -> opens BEV UI)
+#   ./bin/demo-bev recording.bin                    (replays your own .bin recording -> opens BEV UI)
+#   ./bin/demo-bev recording.bin --calibration configs/generic_sedan.csv
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+ARGS=()
+if [[ $# -gt 0 && "$1" != --* ]]; then
+  ARGS=(--input "$1")
+  shift
+fi
+
+exec python3 "${REPO_ROOT}/tools/visualize_sil.py" ${ARGS[@]+"${ARGS[@]}"} "$@"

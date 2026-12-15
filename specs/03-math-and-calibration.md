@@ -35,9 +35,13 @@ $$
   - `TransformPoint(const Mat4& m, const Vec3& p)` → applies $R p + t$.
   - `TransformVector(const Mat4& m, const Vec3& v)` → applies $R v$ (rotation only, used for velocity vectors so mounting translation does not corrupt velocity).
 
-## 3. Allview CityZEN / BAW Pony (UTAC 2027) Extrinsic Calibration Table
+## 3. Allview CityZEN / BAW Pony (`BAW7000UL47BEV`, UTAC 2027) Extrinsic Calibration Table
 
-Reference vehicle envelope: compact electric micro-car (~3.16 m length, ~1.49 m width, ~1.58 m height, ~2.05 m wheelbase).
+Reference vehicle envelope from EU Whole-Vehicle Type-Approval **`e13*168/2013*01547*05`** (Category `L7e-CU`, Drawing `BAW7000UL47BEV-04`):
+- **Dimensions**: Length `3060 mm`, Width `1480 mm`, Height `1585 mm`, Wheelbase `2050 mm`, Track `1290 mm` (front & rear), Front overhang `500 mm` (front bumper at `x = +2.550 m` from rear axle), Rear overhang `510 mm` (`x = -0.510 m`).
+- **Center of Gravity**: `Lcg = 915 mm` forward of rear axle, `Hcg = 569 mm` above ground plane; Mass in running order `600 kg` (actual `795–817 kg`, max laden `1040 kg`).
+- **Odometry & Powertrain**: `155/65R13` tyres (`1671 mm` nominal rolling circumference), wheel-speed sensor `41 pulses/wheel turn`, rear transverse motor `13–15 kW` continuous (`6.957:1` fixed ratio, `6200 rpm` / `90 km/h` governor), `52°` windscreen inclination.
+- **Diagnostics & Control Bus**: `ISO 15765-4:2011` (CAN / OBD Stage I, footwell port `BAW7000UL47BEV-47`), VCU `EVPT VCU3200-12A12`, ABS `YOUFIN YF9-HAL-B`, purely mechanical rack-and-pinion steering (no factory EPS; `2.85` turns right / `2.76` turns left).
 
 Default sensor mounting extrinsics (`src/calibration.hpp`) from sensor frame to ISO 8855 vehicle frame:
 

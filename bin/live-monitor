@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Live C++ frame-validation monitor (BAW Pony CAN + ADAS) -> http://127.0.0.1:8765
+#   ./bin/live-monitor                                   bundled example drive
+#   ./bin/live-monitor --candump captures/pony.candump   your own capture (./bin/can-capture)
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec python3 "${REPO_ROOT}/tools/live_monitor.py" "$@"

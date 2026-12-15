@@ -17,12 +17,21 @@ __pycache__/
 .venv/
 venv/
 
-# Synthetic test captures
+# Synthetic test captures & generated viewer
 *.bin
 !tests/fixtures/*.bin
+bev_viewer.html
+
+# Real vehicle captures (may contain VIN / location timing): promote reviewed ones to tests/fixtures/
+captures/
+
+# Sensitive / local reference documents (never commit)
+*.pdf
+docs/private/
 
 # OS & Editors
 .DS_Store
 .vscode/
 .idea/
+.clangd
 *.swp

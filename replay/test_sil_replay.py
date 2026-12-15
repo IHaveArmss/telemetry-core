@@ -191,3 +191,21 @@ def test_blackbox_custom_vehicle_calibration(tmp_path: Path) -> None:
     assert out["x"] == pytest.approx(13.70, abs=1e-4)
     assert out["y"] == pytest.approx(0.00, abs=1e-4)
     assert out["z"] == pytest.approx(0.52, abs=1e-4)
+
+
+def test_bev_visualizer_generates_standalone_html(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    script = repo_root / "tools" / "visualize_sil.py"
+    out_html = tmp_path / "bev_test.html"
+
+    proc = subprocess.run(
+        ["python3", str(script), "--no-open", "--output", str(out_html)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert out_html.exists()
+    html = out_html.read_text()
+    assert "BAW7000UL47BEV" in html
+    assert '"frames_emitted":' in html
+    assert "BEV visualizer ready:" in proc.stdout

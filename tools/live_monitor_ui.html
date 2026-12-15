@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>telemetry-core · Live Validation Monitor</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --surface-2: #222222;
+    --text: #efefef; --text-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s7: #9887ef;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--page); color: var(--text); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header h1 { font-size: 14px; font-weight: 600; }
+  header .sub { color: var(--text-2); font-size: 12px; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin-left: auto; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--axis); }
+  .live.on i { background: var(--good); box-shadow: 0 0 0 3px rgba(10,172,35,.25); }
+  .kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 10px 16px; background: var(--page); }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .kpi .lbl { color: var(--text-2); font-size: 11px; }
+  .kpi .val { font-size: 20px; font-weight: 600; margin-top: 2px; }
+  .kpi .hint { color: var(--text-2); font-size: 11px; }
+  .kpi.agree .val { display: flex; align-items: center; gap: 6px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 210px; gap: 8px; padding: 0 16px 8px; min-height: 0; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .panel > h2 { font-size: 12px; font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .panel > h2 .r { margin-left: auto; color: var(--text-2); font-weight: 400; }
+  #bev-panel { grid-row: 1; grid-column: 1; }
+  #bev-wrap { position: relative; flex: 1; min-height: 0; }
+  #bev { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+  .legend span.off { opacity: .35; }
+  .sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  #right { grid-row: 1; grid-column: 2; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
+  #inspector .body { padding: 10px 12px; display: grid; gap: 8px; }
+  .ins-title { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .hex { font: 12px/1.7 var(--mono); word-break: break-all; background: var(--page); border-radius: 6px; padding: 6px 8px; min-height: 48px; }
+  .hex b { font-weight: 400; padding: 0 1px; border-radius: 2px; }
+  .hex .f-sync { color: var(--s1); } .hex .f-ts { color: var(--text-2); } .hex .f-sid { color: var(--s7); }
+  .hex .f-len { color: var(--s4); } .hex .f-pay { color: var(--text); } .hex .f-crc { color: var(--s3); }
+  .hex .f-crc.bad { color: var(--critical); } .hex .hit { outline: 1.5px solid var(--critical); background: rgba(220,60,61,.25); }
+  .fieldkey { display: flex; gap: 10px; font: 11px var(--mono); color: var(--text-2); flex-wrap: wrap; }
+  .fieldkey b { font-weight: 400; }
+  .steps { display: grid; gap: 3px; }
+  .step { display: grid; grid-template-columns: 18px 22px 150px 1fr; align-items: baseline; gap: 6px; padding: 3px 6px; border-radius: 4px;
+          background: var(--surface-2); opacity: 0; transform: translateY(3px); animation: in .25s ease forwards; }
+  .step .n { color: var(--text-2); font: 11px var(--mono); }
+  .step .ic { font-weight: 700; }
+  .step.ok .ic { color: var(--good); } .step.bad .ic { color: var(--critical); } .step.info .ic { color: var(--s1); }
+  .step.bad { background: rgba(220,60,61,.14); }
+  .step .d { font: 11.5px var(--mono); color: var(--text-2); }
+  @keyframes in { to { opacity: 1; transform: none; } }
+  .pill { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+  .pill.accepted { background: rgba(10,172,35,.18); color: #53c556; }
+  .pill.passthrough { background: rgba(51,140,237,.18); color: #6aabf1; }
+  .pill.rejected { background: rgba(220,60,61,.2); color: #eb6263; }
+  .pill.fault { background: rgba(251,179,21,.18); color: var(--warning); }
+  #log .tbl { overflow-y: auto; flex: 1; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { position: sticky; top: 0; background: var(--surface); text-align: left; color: var(--text-2); font-weight: 500; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  td { padding: 3px 8px; border-bottom: 1px solid #262626; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+  td.m { font-family: var(--mono); font-size: 11.5px; }
+  tr { cursor: pointer; } tr:hover td { background: var(--surface-2); } tr.sel td { background: rgba(51,140,237,.16); }
+  #charts { grid-row: 2; grid-column: 1 / span 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .chart { position: relative; }
+  .chart .head { padding: 8px 12px 0; }
+  .chart .t { font-size: 12px; color: var(--text-2); }
+  .chart .v { font-size: 20px; font-weight: 600; }
+  .chart .v small { font-size: 12px; font-weight: 400; color: var(--text-2); margin-left: 3px; }
+  .chart .lg { position: absolute; right: 12px; top: 10px; display: grid; gap: 2px; font-size: 11px; color: var(--text-2); }
+  .chart .lg span { display: inline-flex; align-items: center; gap: 5px; }
+  .chart .ln { width: 12px; height: 2px; display: inline-block; }
+  .chart canvas { flex: 1; width: 100%; min-height: 0; }
+  .tip { position: fixed; pointer-events: none; background: #0b0b0b; border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px;
+         font-size: 12px; display: none; z-index: 10; font-variant-numeric: tabular-nums; }
+  footer { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--surface); border-top: 1px solid var(--border); flex-wrap: wrap; }
+  button, select { background: var(--surface-2); color: var(--text); border: 1px solid #3a3a3a; padding: 5px 11px; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--s1); }
+  button.fault { border-color: rgba(251,179,21,.45); }
+  button.primary { background: var(--s1); border-color: var(--s1); color: #fff; font-weight: 600; min-width: 74px; }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+  footer label { color: var(--text-2); font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+  #progress { flex: 1; min-width: 120px; height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+  #progress i { display: block; height: 100%; width: 0; background: var(--s1); }
+  #clock { font: 12px var(--mono); color: var(--text-2); min-width: 120px; text-align: right; }
+  .banner { padding: 6px 16px; font-size: 12px; display: none; }
+  .banner.bad { display: block; background: rgba(220,60,61,.2); color: #eb6263; }
+  .muted { color: var(--text-2); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>telemetry-core · Live frame validation · BAW Pony</h1>
+    <div class="sub" id="sub">connecting…</div>
+  </div>
+  <div class="live" id="live"><i></i><span id="live-txt">offline</span></div>
+</header>
+<div>
+  <div class="banner" id="banner"></div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Frames sent</div><div class="val" id="k-sent">0</div><div class="hint" id="k-sent-h">wire frames into C++</div></div>
+    <div class="kpi"><div class="lbl">Parsed (CRC ✓)</div><div class="val" id="k-parsed">0</div><div class="hint">frames_parsed</div></div>
+    <div class="kpi"><div class="lbl">Rejected</div><div class="val" id="k-rej">0</div><div class="hint" id="k-rej-h">frames_rejected_parse</div></div>
+    <div class="kpi"><div class="lbl">Vehicle CAN validated</div><div class="val" id="k-can">0</div><div class="hint">0x0200 envelope → skipped</div></div>
+    <div class="kpi"><div class="lbl">Detections emitted</div><div class="val" id="k-emit">0</div><div class="hint">ISO 8855 JSONL rows</div></div>
+    <div class="kpi agree"><div class="lbl">C++ ⇄ Python reference</div><div class="val" id="k-agree">–</div><div class="hint" id="k-agree-h">per-tick counters + positions</div></div>
+    <div class="kpi"><div class="lbl">p99 latency (max)</div><div class="val" id="k-p99">–</div><div class="hint" id="k-wall">ingest → emit</div></div>
+  </div>
+</div>
+<main>
+  <section class="panel" id="bev-panel">
+    <h2>Bird's-eye view (ISO 8855, C++ output) <span class="r" id="bev-r"></span></h2>
+    <div id="bev-wrap"><canvas id="bev"></canvas></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <div id="right">
+    <section class="panel" id="inspector">
+      <h2>Frame inspector <span class="r" id="ins-mode">following live · click a row to pin</span></h2>
+      <div class="body">
+        <div class="ins-title" id="ins-title"><span class="muted">waiting for frames…</span></div>
+        <div class="hex" id="ins-hex"></div>
+        <div class="fieldkey"><b class="f-sync" style="color:var(--s1)">sync</b><b style="color:var(--text-2)">timestamp_us</b><b style="color:var(--s7)">sensor_id</b><b style="color:var(--s4)">payload_len</b><b>payload</b><b style="color:var(--s3)">crc16</b></div>
+        <div class="steps" id="ins-steps"></div>
+      </div>
+    </section>
+    <section class="panel" id="log">
+      <h2>Validation log <span class="r" id="log-r">newest first</span></h2>
+      <div class="tbl"><table>
+        <thead><tr><th>t (s)</th><th>Source</th><th>Len</th><th>CRC</th><th>Result</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table></div>
+    </section>
+  </div>
+  <div id="charts"></div>
+</main>
+<footer>
+  <button class="primary" id="btn-play">Pause</button>
+  <button id="btn-restart">Restart</button>
+  <label>Speed <select id="sel-speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></label>
+  <div class="sep"></div>
+  <span class="muted">Inject fault:</span>
+  <span id="fault-btns"></span>
+  <label><input type="checkbox" id="chk-auto" /> random 2 %</label>
+  <div class="sep"></div>
+  <div id="progress"><i></i></div>
+  <div id="clock">0.0 s</div>
+</footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SENSOR_COLORS = { 256: css('--s1'), 257: css('--s2'), 258: css('--s3'), 259: css('--s4'), 260: css('--s5') };
+const fmt = (n) => n.toLocaleString('en-US');
+const WINDOW_S = 30;
+
+let init = null, paused = false, pinned = null, holdUntil = 0, lastEntry = null, followFlip = false;
+const enabled = new Set();
+const trail = [];            // {s_ego, dets}
+let lastTick = null;
+const logRows = [];          // entries (max 200)
+
+// ------------------------------------------------------------------ charts -----------------------
+class Chart {
+  constructor(title, unit, series, opts = {}) {
+    this.series = series; this.unit = unit; this.opts = opts; this.data = [];
+    const el = document.createElement('section'); el.className = 'panel chart';
+    el.innerHTML = `<div class="head"><div class="t">${title}</div><div class="v">–<small>${unit}</small></div></div>` +
+      (series.length > 1 ? `<div class="lg">${series.map(s => `<span><i class="ln" style="background:${s.color};${s.dash ? 'background:repeating-linear-gradient(90deg,' + s.color + ' 0 4px,transparent 4px 6px)' : ''}"></i>${s.name}</span>`).join('')}</div>` : '') +
+      `<canvas></canvas>`;
+    $('charts').appendChild(el);
+    this.el = el; this.cv = el.querySelector('canvas'); this.ctx = this.cv.getContext('2d'); this.vEl = el.querySelector('.v');
+    this.hover = null;
+    this.cv.addEventListener('mousemove', (e) => { const r = this.cv.getBoundingClientRect(); this.hover = { x: e.clientX - r.left, cx: e.clientX, cy: e.clientY }; this.draw(); });
+    this.cv.addEventListener('mouseleave', () => { this.hover = null; $('tip').style.display = 'none'; this.draw(); });
+  }
+  push(t, values, headline) {
+    this.data.push({ t, v: values });
+    while (this.data.length && this.data[0].t < t - WINDOW_S) this.data.shift();
+    if (headline !== undefined) this.vEl.innerHTML = `${headline}<small>${this.unit}</small>`;
+  }
+  clear() { this.data = []; this.vEl.innerHTML = `–<small>${this.unit}</small>`; }
+  draw() {
+    const cv = this.cv, ctx = this.ctx, dpr = devicePixelRatio || 1;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const L = 40, R = 10, T = 8, B = 20, pw = w - L - R, ph = h - T - B;
+    const tMax = this.data.length ? this.data[this.data.length - 1].t : WINDOW_S, tMin = tMax - WINDOW_S;
+    let yMax = this.opts.yMin ?? 1;
+    for (const d of this.data) for (const v of d.v) if (v != null && v > yMax) yMax = v;
+    yMax = niceCeil(yMax * 1.08);
+    const X = (t) => L + (t - tMin) / WINDOW_S * pw, Y = (v) => T + ph - v / yMax * ph;
+    ctx.font = '10px system-ui'; ctx.fillStyle = css('--text-2'); ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const v = yMax * i / 3, y = Math.round(Y(v)) + .5;
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(shortNum(v), L - 6, y + 3);
+    }
+    ctx.textAlign = 'center';
+    for (let s = Math.ceil(tMin / 10) * 10; s <= tMax; s += 10) if (s >= 0) ctx.fillText(`${s}s`, X(s), h - 5);
+    ctx.strokeStyle = css('--axis'); ctx.beginPath(); ctx.moveTo(L, T + ph + .5); ctx.lineTo(w - R, T + ph + .5); ctx.stroke();
+    this.series.forEach((s, i) => {
+      ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(s.dash ? [4, 3] : []); ctx.lineJoin = 'round';
+      ctx.beginPath(); let pen = false;
+      for (const d of this.data) {
+        const v = d.v[i]; if (v == null) { pen = false; continue; }
+        const x = X(d.t), y = Y(v);
+        if (s.step && pen) ctx.lineTo(x, ctx._lastY ?? y);
+        pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; ctx._lastY = y;
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    });
+    if (this.hover && this.data.length) {
+      const tH = tMin + (this.hover.x - L) / pw * WINDOW_S;
+      let best = this.data[0];
+      for (const d of this.data) if (Math.abs(d.t - tH) < Math.abs(best.t - tH)) best = d;
+      const x = X(best.t);
+      ctx.strokeStyle = css('--axis'); ctx.beginPath(); ctx.moveTo(x + .5, T); ctx.lineTo(x + .5, T + ph); ctx.stroke();
+      this.series.forEach((s, i) => { const v = best.v[i]; if (v == null) return;
+        ctx.fillStyle = s.color; ctx.strokeStyle = css('--surface'); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, Y(v), 4, 0, 7); ctx.fill(); ctx.stroke(); });
+      const tip = $('tip');
+      tip.innerHTML = `<div class="muted">t = ${best.t.toFixed(2)} s</div>` + this.series.map((s, i) =>
+        `<div><span class="sw" style="background:${s.color}"></span> ${s.name}: <b>${best.v[i] == null ? '–' : (+best.v[i]).toFixed(s.dp ?? 1)}</b> ${this.unit}</div>`).join('');
+      tip.style.display = 'block'; tip.style.left = (this.hover.cx + 14) + 'px'; tip.style.top = (this.hover.cy - 10) + 'px';
+    }
+  }
+}
+function niceCeil(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return v; }
+function shortNum(v) { return v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : (v % 1 ? v.toFixed(1) : v.toFixed(0)); }
+
+const charts = {
+  speed: new Chart('Vehicle speed · CAN PID 0x0D', 'km/h', [{ name: 'speed', color: css('--s1'), dp: 0 }], { yMin: 20 }),
+  rpm: new Chart('Motor speed · PID 0x0C', 'rpm', [
+    { name: 'reported (0x0C)', color: css('--s1'), dp: 0 }, { name: 'speed × 6.957 / 1.671 m', color: css('--s2'), dash: true, dp: 0 }], { yMin: 500 }),
+  gap: new Chart('Lead-vehicle gap · Front Radar T1 (C++)', 'm', [{ name: 'gap', color: css('--s3') }], { yMin: 10 }),
+  rate: new Chart('Validation rate', 'frames/s', [
+    { name: 'parsed', color: css('--good'), dp: 0 }, { name: 'rejected', color: css('--critical'), dp: 0 }], { yMin: 50 }),
+};
+const rateWin = [];
+
+// ------------------------------------------------------------------ BEV --------------------------
+const bev = $('bev'), bctx = bev.getContext('2d');
+function drawBev() {
+  const dpr = devicePixelRatio || 1, w = bev.clientWidth, h = bev.clientHeight;
+  if (bev.width !== w * dpr || bev.height !== h * dpr) { bev.width = w * dpr; bev.height = h * dpr; }
+  const c = bctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const ppm = Math.min(w / 20, h / 42), ox = w / 2, oy = h - 6 * ppm;
+  const P = (x, y) => [ox - y * ppm, oy - x * ppm];
+  const sNow = lastTick ? lastTick.ego.s : 0;
+  // road: lane edges + dashed centre line scrolling with CAN-derived odometry
+  c.fillStyle = '#141414'; const [rx0] = P(0, 5.4), [rx1] = P(0, -4.4); c.fillRect(rx0, 0, rx1 - rx0, h);
+  c.strokeStyle = '#5a5a5a'; c.lineWidth = 2;
+  for (const y of [5.25, -4.2]) { const [x] = P(0, y); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+  c.strokeStyle = '#8a8a8a'; c.setLineDash([3 * ppm, 3 * ppm]); c.lineDashOffset = -(sNow % 6) * ppm;
+  { const [x] = P(0, 1.75); c.beginPath(); c.moveTo(x, h); c.lineTo(x, 0); c.stroke(); } c.setLineDash([]);
+  // range rings
+  c.strokeStyle = css('--grid'); c.lineWidth = 1; c.fillStyle = css('--text-2'); c.font = '10px system-ui'; c.textAlign = 'left';
+  for (const r of [10, 20, 30]) { c.beginPath(); c.arc(ox, oy, r * ppm, Math.PI, 2 * Math.PI); c.stroke(); c.fillText(`${r} m`, ox + 4, oy - r * ppm - 3); }
+  if (!init) return;
+  // sensor FOVs
+  for (const s of Object.values(init.sensors)) {
+    if (!enabled.has(s.id) || s.fov_deg >= 360) continue;
+    const [sx, sy] = P(s.tx, s.ty), a = -Math.PI / 2 - s.yaw_deg * Math.PI / 180, hf = s.fov_deg * Math.PI / 360;
+    c.fillStyle = (SENSOR_COLORS[s.id] || '#888') + '14'; c.beginPath(); c.moveTo(sx, sy);
+    c.arc(sx, sy, Math.min(s.range_m, 45) * ppm, a - hf, a + hf); c.closePath(); c.fill();
+  }
+  // ego: BAW Pony footprint -0.51 .. +2.55 m, width 1.48 m
+  const [ax, ay] = P(2.55, 0.74), [bx, by] = P(-0.51, -0.74);
+  c.fillStyle = '#2a2a2a'; c.strokeStyle = css('--s1'); c.lineWidth = 2; c.beginPath(); c.roundRect(ax, ay, bx - ax, by - ay, 5); c.fill(); c.stroke();
+  for (const s of Object.values(init.sensors)) { if (!enabled.has(s.id)) continue; const [sx, sy] = P(s.tx, s.ty);
+    c.fillStyle = SENSOR_COLORS[s.id] || '#888'; c.beginPath(); c.arc(sx, sy, 3, 0, 7); c.fill(); }
+  // trails: stored with odometry, re-projected into the current ego frame
+  trail.forEach((tr, i) => {
+    const shift = sNow - tr.s, alpha = (i + 1) / trail.length * 0.4;
+    for (const d of tr.dets) { if (!enabled.has(d.sensor_id)) continue; const [px, py] = P(d.x - shift, d.y);
+      c.globalAlpha = alpha; c.fillStyle = SENSOR_COLORS[d.sensor_id] || '#ccc'; c.beginPath(); c.arc(px, py, 2, 0, 7); c.fill(); }
+  });
+  c.globalAlpha = 1;
+  if (!lastTick) return;
+  c.font = '11px system-ui';
+  for (const d of lastTick.detections) {
+    if (!enabled.has(d.sensor_id)) continue;
+    const col = SENSOR_COLORS[d.sensor_id] || '#ccc', [px, py] = P(d.x, d.y), [vx, vy] = P(d.x + d.vx * 0.5, d.y + d.vy * 0.5);
+    c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(px, py); c.lineTo(vx, vy); c.stroke();
+    c.fillStyle = col; c.strokeStyle = css('--surface'); c.beginPath(); c.arc(px, py, 5, 0, 7); c.fill(); c.stroke();
+    if (d.sensor_id === 256 || d.sensor_id === 260 && d.cls !== 3) { c.fillStyle = css('--text'); c.textAlign = 'left'; c.fillText(`T${d.track_id} ${d.x.toFixed(1)} m`, px + 8, py + 4); }
+  }
+  // rejected-frame flash
+  const rej = lastTick.tick_counts.frames_rejected_parse;
+  if (rej) { c.fillStyle = 'rgba(220,60,61,.9)'; c.font = '600 12px system-ui'; c.textAlign = 'left'; c.fillText(`✗ ${rej} reject${rej > 1 ? 's' : ''} this tick: frame never reached the BEV`, 12, 20); }
+}
+
+// ------------------------------------------------------------------ inspector + log -------------
+const SRC_ICON = { can: 'CAN', adas: 'ADAS' };
+function verdictPill(e) {
+  const txt = e.verdict === 'accepted' ? '✓ emitted' : e.verdict === 'passthrough' ? '✓ CRC · skipped' : `✗ ${e.error}`;
+  return `<span class="pill ${e.verdict}">${txt}</span>` + (e.fault ? ` <span class="pill fault">⚡ ${e.fault}</span>` : '');
+}
+function hexHtml(e) {
+  const bytes = (e.hex || '').match(/../g) || [], plen = e.fields && e.fields.plen, crcBad = e.verdict === 'rejected' && e.error === 'kCrcMismatch';
+  return bytes.map((b, i) => {
+    let cls = i < 2 ? 'f-sync' : i < 10 ? 'f-ts' : i < 12 ? 'f-sid' : i < 14 ? 'f-len' : (plen && i >= 14 + plen) ? 'f-crc' + (crcBad ? ' bad' : '') : 'f-pay';
+    if (e.fault_byte === i || (e.fault === 'sync' && i < 2)) cls += ' hit';
+    return `<b class="${cls}">${b.toUpperCase()}</b>`;
+  }).join(' ') + (e.fault === 'truncate' ? ' <b class="hit">·· ·· ·· ··</b>' : '');
+}
+function showEntry(e) {
+  lastEntry = e;
+  const extra = e.can ? `<span class="muted">${e.can.id} [${e.can.data}]</span>` :
+    e.detection ? `<span class="muted">C++ Δ ${e.cpp_err_m != null ? (e.cpp_err_m * 1000).toFixed(3) + ' mm' : '–'}</span>` : '';
+  $('ins-title').innerHTML = `<span class="pill ${e.kind === 'can' ? 'passthrough' : 'accepted'}" style="opacity:.8">${SRC_ICON[e.kind] || e.kind}</span>
+    <b>${e.label}</b> ${verdictPill(e)} ${extra}<span class="muted" style="margin-left:auto">t=${(e.ts_us / 1e6).toFixed(3)} s · @${e.offset}</span>`;
+  $('ins-hex').innerHTML = hexHtml(e);
+  const steps = [...e.steps];
+  if (e.detection && e.cpp_err_m != null) steps.push({ name: 'C++ ⇄ reference', ok: e.cpp_err_m < 1e-3, detail: `|Δpos| = ${(e.cpp_err_m * 1e6).toFixed(1)} µm (tolerance 1 mm)` });
+  if (e.can && e.can.obd) { const o = e.can.obd; steps.push({ name: 'OBD-II decode', ok: true, info: true,
+    detail: o.kind === 'request' ? `Mode 01 request PID 0x${o.pid.toString(16).toUpperCase().padStart(2, '0')} (${o.signal})` :
+      `PID 0x${o.pid.toString(16).toUpperCase().padStart(2, '0')} ${o.signal} = ${o.value != null ? o.value.toFixed(1) + ' ' + o.unit : o.raw}` }); }
+  $('ins-steps').innerHTML = steps.map((s, i) =>
+    `<div class="step ${s.info ? 'info' : s.ok ? 'ok' : 'bad'}" style="animation-delay:${i * 70}ms"><span class="n">${i + 1}</span><span class="ic">${s.info ? '→' : s.ok ? '✓' : '✗'}</span><span>${s.name}</span><span class="d">${s.detail}</span></div>`).join('');
+}
+function addLog(entries) {
+  for (const e of entries) logRows.unshift(e);
+  logRows.length = Math.min(logRows.length, 200);
+  const body = $('log-body');
+  body.innerHTML = logRows.slice(0, 120).map((e, i) => `<tr data-i="${i}" class="${pinned === e ? 'sel' : ''}">
+    <td class="m">${(e.ts_us / 1e6).toFixed(3)}</td><td>${e.label}</td><td class="m">${e.fields && e.fields.total ? e.fields.total : (e.hex || '').length / 2}</td>
+    <td class="m">${e.fields && e.fields.crc != null ? '0x' + e.fields.crc.toString(16).toUpperCase().padStart(4, '0') : '–'}</td>
+    <td>${verdictPill(e)}${e.resync_bytes ? ` <span class="muted">+${e.resync_bytes - 1} resync</span>` : ''}</td></tr>`).join('');
+}
+$('log-body').addEventListener('click', (ev) => {
+  const tr = ev.target.closest('tr'); if (!tr) return;
+  const e = logRows[+tr.dataset.i];
+  if (pinned === e) { pinned = null; $('ins-mode').textContent = 'following live · click a row to pin'; }
+  else { pinned = e; showEntry(e); $('ins-mode').innerHTML = '<b style="color:var(--warning)">pinned</b> · click the row again to follow live'; }
+  addLog([]);
+});
+
+// ------------------------------------------------------------------ events -----------------------
+function onInit(ev) {
+  init = ev; paused = ev.paused;
+  const i = ev.info;
+  $('sub').textContent = `${i.candump} (${fmt(i.can_frames)} CAN frames, ${i.duration_s} s${i.synthetic_can ? ', synthetic example' : ''}) · ADAS ${i.adas} · ${i.calibration}`;
+  $('legend').innerHTML = Object.values(ev.sensors).map(s => `<span data-id="${s.id}"><i class="sw" style="background:${SENSOR_COLORS[s.id] || '#888'}"></i>${s.name} 0x${s.id.toString(16).padStart(4, '0')}</span>`).join('') +
+    `<span style="margin-left:auto;cursor:default">vehicle CAN = sensor 0x0200 (not drawn: no position)</span>`;
+  enabled.clear(); Object.values(ev.sensors).forEach(s => enabled.add(s.id));
+  document.querySelectorAll('#legend span[data-id]').forEach(el => el.onclick = () => {
+    const id = +el.dataset.id; enabled.has(id) ? enabled.delete(id) : enabled.add(id); el.classList.toggle('off'); drawBev(); });
+  $('fault-btns').innerHTML = Object.entries(ev.faults).map(([k, d]) => `<button class="fault" data-k="${k}" title="${d}">${{ crc: 'CRC bit-flip', sync: 'Break sync', truncate: 'Truncate', length: 'Bad length' }[k] || k}</button>`).join(' ');
+  document.querySelectorAll('#fault-btns button').forEach(b => b.onclick = () => post({ action: 'fault', kind: b.dataset.k }));
+  $('chk-auto').checked = ev.auto_fault_p > 0;
+  $('btn-play').textContent = paused ? 'Play' : 'Pause';
+}
+function onRestart() { trail.length = 0; logRows.length = 0; rateWin.length = 0; Object.values(charts).forEach(c => c.clear()); lastTick = null; addLog([]); }
+
+function onTick(ev) {
+  lastTick = ev;
+  trail.push({ s: ev.ego.s, dets: ev.detections }); if (trail.length > 16) trail.shift();
+  const t = ev.totals, cs = ev.can;
+  $('k-sent').textContent = fmt(t.frames_sent);
+  $('k-sent-h').textContent = t.faults_injected ? `${fmt(t.faults_injected)} with injected faults` : 'wire frames into C++';
+  $('k-parsed').textContent = fmt(t.frames_parsed);
+  $('k-rej').textContent = fmt(t.frames_rejected_parse);
+  $('k-rej-h').textContent = t.faults_injected ? 'incl. 1-byte resync rejects' : 'frames_rejected_parse';
+  $('k-can').textContent = fmt(t.frames_unknown_sensor);
+  $('k-emit').textContent = fmt(t.frames_emitted);
+  const agree = t.mismatch_ticks === 0;
+  $('k-agree').innerHTML = agree ? `<span style="color:var(--good)">✓</span> ${fmt(t.ticks)} ticks` : `<span style="color:var(--critical)">✗</span> ${t.mismatch_ticks} bad`;
+  $('k-agree-h').textContent = agree ? 'every tick identical' : 'see banner';
+  $('k-p99').textContent = `${t.p99_us_max.toFixed(1)} µs`;
+  $('k-wall').textContent = `C++ run ${ev.cpp_wall_ms} ms / 50 ms tick`;
+  const b = $('banner');
+  if (ev.problems.length) { b.className = 'banner bad'; b.textContent = `✗ C++ and reference disagree at t=${ev.t_s.toFixed(2)} s: ${ev.problems.join(' · ')}`; }
+
+  charts.speed.push(ev.t_s, [cs.vehicle_speed ?? null], cs.vehicle_speed != null ? cs.vehicle_speed.toFixed(0) : '–');
+  charts.rpm.push(ev.t_s, [cs.motor_rpm ?? null, cs.motor_rpm_expected ?? null],
+    cs.motor_rpm != null ? `${fmt(Math.round(cs.motor_rpm))} <span style="font-size:12px;color:${cs.ratio_ok ? 'var(--good)' : 'var(--critical)'}">${cs.ratio_ok ? '✓ ratio plausible' : '✗ ratio off'}</span>` : '–');
+  charts.gap.push(ev.t_s, [ev.lead_gap_m], ev.lead_gap_m != null ? ev.lead_gap_m.toFixed(1) : '–');
+  rateWin.push({ t: ev.t_s, p: ev.tick_counts.frames_parsed, r: ev.tick_counts.frames_rejected_parse });
+  while (rateWin.length && rateWin[0].t <= ev.t_s - 1) rateWin.shift();
+  const span = Math.max(0.05, Math.min(1, ev.t_s + 0.05));
+  const pr = rateWin.reduce((a, x) => a + x.p, 0) / span, rr = rateWin.reduce((a, x) => a + x.r, 0) / span;
+  charts.rate.push(ev.t_s, [pr, rr], fmt(Math.round(pr)));
+
+  addLog(ev.entries);
+  if (!pinned) {
+    const now = performance.now(), rejected = ev.entries.filter(e => e.verdict === 'rejected');
+    // Rejects jump in immediately and stay 3 s; otherwise rotate ADAS / CAN samples every 1.5 s so the
+    // step-by-step check is readable (re-rendering every 50 ms tick would restart the animation forever).
+    if (rejected.length && now > holdUntil - 2000) { showEntry(rejected[0]); holdUntil = now + 3000; }
+    else if (now > holdUntil && ev.entries.length) {
+      followFlip = !followFlip;
+      const pool = ev.entries.filter(e => e.kind === (followFlip ? 'adas' : 'can'));
+      showEntry(pool.length ? pool[pool.length - 1] : ev.entries[ev.entries.length - 1]);
+      holdUntil = now + 1500;
+    }
+  }
+  const n = init ? init.n_ticks : 1;
+  $('progress').firstElementChild.style.width = `${(ev.tick + 1) / n * 100}%`;
+  $('clock').textContent = `${ev.t_s.toFixed(1)} / ${init ? (n * init.tick_ms / 1000).toFixed(0) : '?'} s`;
+  $('bev-r').textContent = `ego ${(ev.ego.v * 3.6).toFixed(0)} km/h · odometer ${ev.ego.s.toFixed(0)} m · ${cs.wheel_pulse_hz != null ? cs.wheel_pulse_hz.toFixed(0) + ' Hz wheel pulses (41/rev)' : ''}`;
+}
+
+function post(body) { return fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()); }
+$('btn-play').onclick = () => { paused = !paused; post({ action: paused ? 'pause' : 'play' }); $('btn-play').textContent = paused ? 'Play' : 'Pause'; };
+$('btn-restart').onclick = () => post({ action: 'restart' });
+$('sel-speed').onchange = (e) => post({ action: 'speed', value: +e.target.value });
+$('chk-auto').onchange = (e) => post({ action: 'auto_faults', value: e.target.checked ? 0.02 : 0 });
+
+function connect() {
+  const es = new EventSource('/events');
+  es.onopen = () => { $('live').classList.add('on'); $('live-txt').textContent = 'live · C++ core'; };
+  es.onerror = () => { $('live').classList.remove('on'); $('live-txt').textContent = 'reconnecting…'; };
+  es.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if (ev.type === 'init') onInit(ev);
+    else if (ev.type === 'restart') onRestart();
+    else if (ev.type === 'tick') onTick(ev);
+    else if (ev.type === 'error') { const b = $('banner'); b.className = 'banner bad'; b.textContent = `Engine error at tick ${ev.tick}: ${ev.message}`; }
+  };
+}
+function frame() { drawBev(); Object.values(charts).forEach(c => c.draw()); requestAnimationFrame(frame); }
+connect(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -54,6 +54,43 @@ This repository follows a strict **Spec-Driven Development (SDD)** workflow desi
 | [specs/05-milestones.md](specs/05-milestones.md) | Atomic implementation milestones (`M0`–`M6`) with acceptance criteria |
 | [specs/06-blackbox-contract.md](specs/06-blackbox-contract.md) | Black-box `input -> blackbox -> output` CLI & stream contract |
 
+## Live Validation Monitor (BAW Pony CAN + ADAS)
+
+```bash
+./bin/live-monitor                                      # bundled BAW Pony OBD-II drive -> http://127.0.0.1:8765
+./bin/live-monitor --candump captures/pony.candump      # replay your own car capture
+```
+
+Streams a drive through the **real C++ core** in 50 ms ticks. You can watch every frame go through sync → length →
+CRC-16 → routing → ISO 8855 transform, with the hex bytes colour-coded by field. A Python reference scanner re-checks
+every tick and must match the C++ counters and positions exactly. Buttons inject CRC, sync, truncation and length
+faults live. Charts show vehicle speed, motor rpm against the `6.957:1` gear-ratio prediction, the lead-vehicle gap
+and the accept/reject rate over time. Example data: [examples/baw_pony/](examples/baw_pony/).
+Spec: [specs/changes/live-can-monitor.md](specs/changes/live-can-monitor.md).
+
+## Capturing Real Vehicle CAN
+
+```bash
+./bin/can-capture elm327 --port /dev/cu.usbserial-XXXX --discover                 # what PIDs does the car answer?
+./bin/can-capture elm327 --port /dev/cu.usbserial-XXXX --out captures/pony_01     # record (Ctrl-C to stop)
+./bin/can-capture socketcan --iface can0 --out captures/pony_raw                   # Linux / Raspberry Pi, full bus rate
+./bin/can-capture simulate --duration 10                                           # no hardware: pipeline self-test
+```
+
+Writes `.candump` (Linux `candump -l`), `.bin` (this repo's wire format) and `.meta.json`. Every capture in `captures/`
+is picked up automatically by `pytest replay/test_captures.py`.
+Full guide and car-day checklist: **[docs/capture.md](docs/capture.md)**.
+
+## 1-Command Interactive BEV Visualizer
+
+```bash
+# Generates a multi-sensor BAW Pony drive, runs the C++20 black box, and opens the Bird's-Eye-View UI
+./bin/demo-bev
+
+# Or replay your own .bin recording with any vehicle calibration CSV
+./bin/demo-bev recording.bin --calibration configs/allview_cityzen.csv
+```
+
 ## Black-Box Usage (`input -> blackbox -> output`)
 
 ```bash
