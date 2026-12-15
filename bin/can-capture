@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Vehicle CAN capture -> candump + telemetry-core .bin + meta.json. Guide: docs/capture.md
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec python3 "${REPO_ROOT}/tools/can_capture.py" "$@"
